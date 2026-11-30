@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------- ENUMS ----------------
+
+enum Role {
+  SEEKER
+  EMPLOYER
+  ADMIN
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+enum WorkMode {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  PENDING
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+enum PlanType {
+  FREE
+  PREMIUM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum UsageFeature {
+  APPLICATION
+  AI_MATCH
+  AI_DESCRIPTION
+  JOB_POST
+}
+
+// ---------------- 1. USER ----------------
+
+model User {
+  id          String  @id @default(cuid())
+  firebaseUid String  @unique
+  name        String
+  email       String  @unique
+  role        Role    @default(SEEKER)
+  phone       String?
+  avatarUrl   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  seekerProfile SeekerProfile?
+  company       Company?
+
+  applications  Application[]  @relation("SeekerApplications")
+  subscriptions Subscription[]
+  payments      Payment[]
+  usageRecords  UsageRecord[]
+}
+
+// ---------------- 2. SEEKER PROFILE ----------------
+
+model SeekerProfile {
+  id              String  @id @default(cuid())
+  userId          String  @unique
+  headline        String?
+  bio             String?
+  location        String?
+  targetRole      String?
+  resumeUrl       String?
+  experienceYears Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills SeekerSkill[]
+}
+
+// ---------------- 3. COMPANY ----------------
+
+model Company {
+  id          String  @id @default(cuid())
+  employerId  String  @unique
+  name        String
+  description String?
+  industry    String?
+  website     String?
+  location    String?
+  logoUrl     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  employer User  @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  jobs     Job[]
+}
+
+// ---------------- 4. JOB ----------------
+
+model Job {
+  id          String    @id @default(cuid())
+  companyId   String
+  title       String
+  description String
+  category    String
+  location    String
+  jobType     JobType
+  workMode    WorkMode  @default(ONSITE)
+  salaryMin   Int?
+  salaryMax   Int?
+  vacancies   Int       @default(1)
+  deadline    DateTime?
+  status      JobStatus @default(DRAFT)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications Application[]
+  skills       JobSkill[]
+
+  @@index([category])
+  @@index([location])
+  @@index([status])
+}
+
+// ---------------- 5. APPLICATION ----------------
+
+model Application {
+  id          String            @id @default(cuid())
+  jobId       String
+  seekerId    String
+  coverLetter String?
+  resumeUrl   String?
+  status      ApplicationStatus @default(PENDING)
+
+  appliedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  job    Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seeker User @relation("SeekerApplications", fields: [seekerId], references: [id], onDelete: Cascade)
+
+  // One seeker can apply only once to the same job.
+  @@unique([jobId, seekerId])
+  @@index([seekerId])
+}
+
+// ---------------- 6. SUBSCRIPTION ----------------
+
+model Subscription {
+  id       String             @id @default(cuid())
+  userId   String
+  plan     PlanType           @default(FREE)
+  status   SubscriptionStatus @default(ACTIVE)
+  startsAt DateTime           @default(now())
+  endsAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@index([userId, status])
+}
+
+// ---------------- 7. PAYMENT ----------------
+
+model Payment {
+  id             String        @id @default(cuid())
+  userId         String
+  subscriptionId String?
+  pidx           String        @unique
+  amount         Int
+  status         PaymentStatus @default(PENDING)
+  transactionId  String?
+  paymentUrl     String?
+  verifiedAt     DateTime?
+
+  createdAt DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+// ---------------- 8. SKILL ----------------
+
+model Skill {
+  id   String @id @default(cuid())
+  name String @unique
+
+  seekerSkills SeekerSkill[]
+  jobSkills    JobSkill[]
+}
+
+// ---------------- 9. SEEKER SKILL ----------------
+
+model SeekerSkill {
+  seekerProfileId String
+  skillId         String
+
+  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Cascade)
+  skill         Skill         @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([seekerProfileId, skillId])
+}
+
+// ---------------- 10. JOB SKILL ----------------
+
+model JobSkill {
+  jobId   String
+  skillId String
+
+  job   Job   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, skillId])
+}
+
+// ---------------- 11. USAGE RECORD ----------------
+
+model UsageRecord {
+  id          String       @id @default(cuid())
+  userId      String
+  feature     UsageFeature
+  count       Int          @default(0)
+  periodStart DateTime
+  periodEnd   DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // One usage counter per user, feature and billing period.
+  @@unique([userId, feature, periodStart])
+}
