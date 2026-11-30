@@ -2,6 +2,9 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { prisma } from "./config/prisma.js";
+import authRoutes from "./routes/auth.routes.js";
+import { authenticate, requireRole } from "./middleware/auth.js";
+
 
 const app = express();
 
@@ -13,6 +16,12 @@ app.use(express.json());
 app.get("/", (req, res) => {
   res.send("JobConnect API is running");
 });
+
+app.get("/api/employer-test", authenticate, requireRole("EMPLOYER"), (req, res) => {
+  res.json({ message: `Hello employer ${req.user.name}` });
+});
+
+app.use("/api/auth", authRoutes);
 
 app.get("/api/db-test", async (req, res) => {
   try {
