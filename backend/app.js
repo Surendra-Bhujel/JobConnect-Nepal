@@ -4,6 +4,8 @@ import cors from "cors";
 import { prisma } from "./config/prisma.js";
 import authRoutes from "./routes/auth.routes.js";
 import { authenticate, requireRole } from "./middleware/auth.js";
+import companyRoutes from "./routes/company.routes.js";
+import jobRoutes from "./routes/job.routes.js";
 
 
 const app = express();
@@ -22,6 +24,8 @@ app.get("/api/employer-test", authenticate, requireRole("EMPLOYER"), (req, res) 
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/companies", companyRoutes);
+app.use("/api/jobs", jobRoutes);
 
 app.get("/api/db-test", async (req, res) => {
   try {
