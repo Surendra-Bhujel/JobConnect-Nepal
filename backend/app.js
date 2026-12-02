@@ -7,6 +7,8 @@ import { authenticate, requireRole } from "./middleware/auth.js";
 import companyRoutes from "./routes/company.routes.js";
 import jobRoutes from "./routes/job.routes.js";
 import statsRoutes from "./routes/stats.routes.js";
+import applicationRoutes from "./routes/application.routes.js";
+
 
 const app = express();
 
@@ -47,6 +49,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/applications", applicationRoutes);
 
 //  404 handler for unknown routes
 app.use((req, res) => {
