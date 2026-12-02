@@ -1,21 +1,27 @@
 import { useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
+
+// --- Pages ---
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import Home from "./pages/Home";
 import Jobs from "./pages/Jobs";
 import JobDetail from "./pages/JobDetail";
 import CompanyProfile from "./pages/CompanyProfile";
 import PostJob from "./pages/PostJob";
 import MyJobs from "./pages/MyJobs";
+import MyApplications from "./pages/MyApplications";
+import JobApplicants from "./pages/JobApplicants";
+
+// --- Components ---
 import MainLayout from "./components/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Home from "./pages/Home";
 import Preloader from "./components/Preloader";
 
 export default function App() {
-  // Check sessionStorage so it only plays once per session
+  // Check sessionStorage so the intro only plays once per session
   const [isLoading, setIsLoading] = useState(
     () => !sessionStorage.getItem("introSeen")
   );
@@ -35,49 +41,73 @@ export default function App() {
 
       {!isLoading && (
         <Routes>
+          {/* --- Public Routes --- */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
+          {/* --- Routes with Main Layout (Navbar/Footer) --- */}
           <Route element={<MainLayout />}>
+            {/* Publicly accessible pages */}
             <Route path="/" element={<Home />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/jobs/:id" element={<JobDetail />} />
 
-            <Route
-              path="/dashboard"
+            {/* Protected Routes - Any logged-in user */}
+            <Route 
+              path="/dashboard" 
               element={
                 <ProtectedRoute>
                   <Dashboard />
                 </ProtectedRoute>
-              }
+              } 
             />
-            <Route
-              path="/company"
+
+            {/* Protected Routes - Seekers Only */}
+            <Route 
+              path="/my-applications" 
+              element={
+                <ProtectedRoute roles={["SEEKER"]}>
+                  <MyApplications />
+                </ProtectedRoute>
+              } 
+            />
+
+            {/* Protected Routes - Employers Only */}
+            <Route 
+              path="/company" 
               element={
                 <ProtectedRoute roles={["EMPLOYER"]}>
                   <CompanyProfile />
                 </ProtectedRoute>
-              }
+              } 
             />
-            <Route
-              path="/post-job"
+            <Route 
+              path="/post-job" 
               element={
                 <ProtectedRoute roles={["EMPLOYER"]}>
                   <PostJob />
                 </ProtectedRoute>
-              }
+              } 
             />
-            <Route
-              path="/my-jobs"
+            <Route 
+              path="/my-jobs" 
               element={
                 <ProtectedRoute roles={["EMPLOYER"]}>
                   <MyJobs />
                 </ProtectedRoute>
-              }
+              } 
+            />
+            <Route 
+              path="/my-jobs/:jobId/applicants" 
+              element={
+                <ProtectedRoute roles={["EMPLOYER"]}>
+                  <JobApplicants />
+                </ProtectedRoute>
+              } 
             />
           </Route>
 
-          {/* wildcard fallback */}
+          {/* --- Wildcard Fallback --- */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
