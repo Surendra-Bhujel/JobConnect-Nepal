@@ -155,7 +155,7 @@ export default function Home() {
                   onChange={(e) => setSearch({ ...search, location: e.target.value })}
                 />
               </div>
-              <button className="rounded-xl bg-blue-600 px-8 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+              <button className="rounded-xl bg-blue-600 px-8 py-3 cursor-pointer text-sm font-semibold text-white transition hover:bg-blue-700">
                 Search jobs
               </button>
             </motion.form>

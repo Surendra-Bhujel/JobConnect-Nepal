@@ -15,9 +15,9 @@ const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
-  const [dbUser, setDbUser] = useState(null); // user row from PostgreSQL (has the role)
+  const [dbUser, setDbUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const registering = useRef(false); // stops the listener from racing with registration
+  const registering = useRef(false);
 
   const loadProfile = async () => {
     try {
@@ -30,9 +30,9 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Runs on page load and whenever login state changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      //  guard against registration race
       if (user && !registering.current) await loadProfile();
       if (!user) setDbUser(null);
       setLoading(false);
@@ -49,7 +49,12 @@ export function AuthProvider({ children }) {
         const { data } = await api.post("/auth/register", { name, role });
         setDbUser(data.user);
       } catch (err) {
-        await cred.user.delete(); // undo Firebase account so the user can retry
+        // ✅ KEPT: rollback Firebase account so user can retry cleanly
+        try {
+          await cred.user.delete();
+        } catch (rollbackErr) {
+          console.error("Failed to rollback Firebase user:", rollbackErr);
+        }
         throw err;
       }
     } finally {
@@ -65,8 +70,9 @@ export function AuthProvider({ children }) {
         const { data } = await api.post("/auth/register", { role });
         setDbUser(data.user);
       } catch (err) {
-        if (err.response?.status === 409) await loadProfile(); // already registered
-        else {
+        if (err.response?.status === 409) {
+          await loadProfile(); // already registered — just load
+        } else {
           await signOut(auth);
           throw err;
         }
@@ -98,7 +104,15 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ dbUser, loading, registerWithEmail, registerWithGoogle, loginWithEmail, loginWithGoogle, logout }}
+      value={{
+        dbUser,
+        loading,
+        registerWithEmail,
+        registerWithGoogle,
+        loginWithEmail,
+        loginWithGoogle,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

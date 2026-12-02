@@ -3,11 +3,9 @@ import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: "jobconnect-nepal.firebaseapp.com",
-  projectId: "jobconnect-nepal",
-  storageBucket: "jobconnect-nepal.firebasestorage.app",
-  messagingSenderId: "121108557861",
-  appId: "1:121108557861:web:c7f02134decc91272bcfcc",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 const app = initializeApp(firebaseConfig);

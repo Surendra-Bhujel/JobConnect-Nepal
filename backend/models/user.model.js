@@ -2,21 +2,19 @@ import { prisma } from "../config/prisma.js";
 
 export const UserModel = {
   findByFirebaseUid: (firebaseUid) =>
-    prisma.user.findUnique({ where: { firebaseUid } }),
-
-  create: ({ firebaseUid, email, name, role, phone }) =>
-    prisma.user.create({
-      data: {
-        firebaseUid,
-        email,
-        name,
-        role,
-        phone,
-        // every new user starts on the FREE plan
-        subscriptions: { create: { plan: "FREE" } },
-        // seekers get an empty profile to fill in later
-        ...(role === "SEEKER" && { seekerProfile: { create: {} } }),
+    prisma.user.findUnique({
+      where: { firebaseUid },
+      //Ensure we only return safe fields
+      select: {
+        id: true,
+        firebaseUid: true,
+        email: true,
+        name: true,
+        role: true,
+        phone: true,
+        createdAt: true,
       },
-      include: { subscriptions: true },
     }),
+
+  create: (data) => prisma.user.create({ data }),
 };

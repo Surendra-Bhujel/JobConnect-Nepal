@@ -18,12 +18,19 @@ export const verifyToken = async (req, res, next) => {
 // Checks the token AND loads the user from PostgreSQL
 export const authenticate = (req, res, next) => {
   verifyToken(req, res, async () => {
-    const user = await UserModel.findByFirebaseUid(req.firebase.uid);
-    if (!user) {
-      return res.status(404).json({ message: "User not registered. Call /api/auth/register first." });
+    // ✅ FIX: Added try/catch so DB errors don't hang the request
+    try {
+      const user = await UserModel.findByFirebaseUid(req.firebase.uid);
+      if (!user) {
+        return res.status(404).json({
+          message: "User not registered. Call /api/auth/register first.",
+        });
+      }
+      req.user = user;
+      next();
+    } catch (err) {
+      next(err);
     }
-    req.user = user;
-    next();
   });
 };
 
