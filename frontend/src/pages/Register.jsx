@@ -6,6 +6,8 @@ import { useAuth } from "../context/AuthContext";
 import AuthLayout from "../components/AuthLayout";
 import InputField from "../components/InputField";
 import PasswordField from "../components/PasswordField";
+import registerBg from "../assets/images/register-bg.jpg";
+import { getErrorMessage } from "../utils/authErrors";
 
 const roles = [
   { value: "SEEKER", label: "Job Seeker", hint: "Find and apply for jobs", icon: FiUser },
@@ -28,7 +30,7 @@ export default function Register() {
       await action();
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || err.message);
+      setError(getErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -40,6 +42,7 @@ export default function Register() {
       subtitle="It's free and takes less than a minute"
       panelTitle="Register, apply and get hired."
       panelText="Build your profile as a job seeker, or post vacancies and manage applicants as an employer."
+      bgImage={registerBg}
     >
       {error && (
         <div className="mb-5 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">

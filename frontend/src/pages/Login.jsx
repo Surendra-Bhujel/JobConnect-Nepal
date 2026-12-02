@@ -1,13 +1,20 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sendPasswordResetEmail } from "firebase/auth";
-import { FiMail, FiAlertCircle, FiCheckCircle, FiLoader, FiArrowRight } from "react-icons/fi";
+import {
+  FiMail,
+  FiAlertCircle,
+  FiCheckCircle,
+  FiLoader,
+  FiArrowRight,
+} from "react-icons/fi";
 import { FcGoogle } from "react-icons/fc";
 import { auth } from "../config/firebase";
 import { useAuth } from "../context/AuthContext";
 import AuthLayout from "../components/AuthLayout";
 import InputField from "../components/InputField";
 import PasswordField from "../components/PasswordField";
+import loginBg from "../assets/images/login-bg.jpg";
 
 export default function Login() {
   const { loginWithEmail, loginWithGoogle } = useAuth();
@@ -35,10 +42,15 @@ export default function Login() {
   const handleForgot = async () => {
     setError("");
     setInfo("");
-    if (!email) return setError("Enter your email above first, then click Forgot Password.");
+    if (!email)
+      return setError(
+        "Enter your email above first, then click Forgot Password.",
+      );
     try {
       await sendPasswordResetEmail(auth, email);
-      setInfo("If an account exists for this email, a reset link has been sent.");
+      setInfo(
+        "If an account exists for this email, a reset link has been sent.",
+      );
     } catch (err) {
       setError(err.message);
     }
@@ -50,6 +62,7 @@ export default function Login() {
       subtitle="Login with your registered email and password"
       panelTitle="Find the right job, faster."
       panelText="Sign in to see jobs matched to your role, apply in one click and follow your application status."
+      bgImage={loginBg}
     >
       {error && (
         <div className="mb-5 flex items-start gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -130,7 +143,10 @@ export default function Login() {
 
       <p className="mt-8 text-center text-sm text-gray-600">
         Don't have an account?{" "}
-        <Link to="/register" className="font-semibold text-blue-600 hover:underline">
+        <Link
+          to="/register"
+          className="font-semibold text-blue-600 hover:underline"
+        >
           Register now
         </Link>
       </p>

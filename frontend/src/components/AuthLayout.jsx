@@ -1,7 +1,7 @@
 import { FiBriefcase, FiTarget, FiActivity, FiCheckCircle } from "react-icons/fi";
 
 const perks = [
-  { icon: FiTarget, text: "Jobs matched to your role and skills" },
+  { icon: FiTarget, text: "Jobs matched to your profession and skills" },
   { icon: FiActivity, text: "Track every application status" },
   { icon: FiCheckCircle, text: "Free to start, upgrade only if you need more" },
 ];
@@ -9,7 +9,7 @@ const perks = [
 function Logo({ light = false }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${light ? "bg-white/20" : "bg-blue-600"}`}>
+      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${light ? "bg-white/20 backdrop-blur" : "bg-blue-600"}`}>
         <FiBriefcase size={20} className="text-white" />
       </div>
       <span className={`text-lg font-bold ${light ? "text-white" : "text-gray-900"}`}>
@@ -19,36 +19,38 @@ function Logo({ light = false }) {
   );
 }
 
-export default function AuthLayout({ title, subtitle, panelTitle, panelText, children }) {
+export default function AuthLayout({ title, subtitle, panelTitle, panelText, bgImage, children }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-4 py-8">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-blue-900/10 md:grid-cols-2">
-        {/* Left panel (desktop only) */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-10 text-white md:flex">
-          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
-          <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-white/10" />
+        {/* Left panel with photo (desktop only) */}
+        <div className="relative hidden min-h-[640px] flex-col justify-between overflow-hidden bg-blue-800 p-10 text-white md:flex">
+          {bgImage && (
+            <img src={bgImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-blue-950/95 via-blue-900/70 to-blue-800/40" />
 
           <div className="relative">
             <Logo light />
           </div>
 
           <div className="relative">
-            <h1 className="text-4xl font-bold leading-tight">{panelTitle}</h1>
-            <p className="mt-4 text-blue-100">{panelText}</p>
+            <h1 className="text-3xl font-bold leading-tight">{panelTitle}</h1>
+            <p className="mt-3 text-sm text-blue-100">{panelText}</p>
 
-            <ul className="mt-8 space-y-4">
+            <ul className="mt-6 space-y-3 rounded-2xl bg-white/10 p-5 backdrop-blur-md">
               {perks.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-3 text-sm">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                    <Icon size={18} />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20">
+                    <Icon size={16} />
                   </span>
                   {text}
                 </li>
               ))}
             </ul>
-          </div>
 
-          <p className="relative text-xs text-blue-200">© 2026 JobConnect Nepal</p>
+            <p className="mt-6 text-xs text-blue-200">© 2026 JobConnect Nepal</p>
+          </div>
         </div>
 
         {/* Right panel: form */}
